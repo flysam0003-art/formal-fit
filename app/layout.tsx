@@ -1,9 +1,14 @@
 import type { Metadata, Viewport } from "next"
 import "./globals.css"
 
-export const metadata: Metadata = { title: "وسيط | تجارة السكر العالمية", description: "منصة وسيط تربط الموردين بالمشترين المؤسسيين وتدير الصفقة من طلب الشراء حتى الفحص والتسليم.", keywords: ["وسيط", "تجارة السكر", "ICUMSA 45", "البرازيل", "التجارة الدولية"] }
-export const viewport: Viewport = { themeColor: "#10343b", userScalable: false }
+export const metadata: Metadata = {
+  title: "وسيط | تجارة السكر العالمية",
+  description: "منصة وسيط لتجارة السكر العالمية — حسابات مشترين وبائعين، طلبات تداول، وإدارة عمليات آمنة.",
+  keywords: ["وسيط", "تجارة السكر", "ICUMSA 45", "تجارة دولية", "طلبات شراء وبيع"],
+}
+
+export const viewport: Viewport = { themeColor: "#173650", width: "device-width", initialScale: 1 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="ar" dir="rtl"><body>{children}</body></html>
+  return <html lang="ar" dir="rtl" className="bg-background"><body className="min-h-screen bg-background font-sans text-foreground">{children}</body></html>
 }

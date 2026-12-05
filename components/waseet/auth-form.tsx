@@ -1,0 +1,88 @@
+"use client"
+
+import { FormEvent, useState } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
+import { createClient } from "@/lib/supabase/client"
+
+type Mode = "login" | "signup"
+
+function authMessage(message: string) {
+  const normalized = message.toLowerCase()
+  if (normalized.includes("confirm") || normalized.includes("not confirmed")) return "تحقق من بريدك الإلكتروني عبر رابط التأكيد، ثم سجّل الدخول."
+  if (normalized.includes("password") && (normalized.includes("weak") || normalized.includes("short"))) return "كلمة المرور قصيرة؛ استخدم 8 أحرف على الأقل."
+  if (normalized.includes("rate limit") || normalized.includes("too many")) return "محاولات كثيرة خلال وقت قصير. انتظر قليلاً ثم أعد المحاولة."
+  if (normalized.includes("invalid login") || normalized.includes("invalid credentials")) return "البريد الإلكتروني أو كلمة المرور غير صحيحة."
+  if (normalized.includes("already registered") || normalized.includes("already exists")) return "تعذر إنشاء الحساب بهذه البيانات. جرّب تسجيل الدخول أو استخدم بريداً آخر."
+  return "تعذر إكمال العملية حالياً. تحقق من البيانات وحاول مجدداً."
+}
+
+export function AuthForm() {
+  const [mode, setMode] = useState<Mode>("signup")
+  const [accountType, setAccountType] = useState<"buyer" | "seller">("buyer")
+  const [name, setName] = useState("")
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+  const [message, setMessage] = useState("")
+  const [busy, setBusy] = useState(false)
+  const router = useRouter()
+  const searchParams = useSearchParams()
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setMessage("")
+    setBusy(true)
+    const supabase = createClient()
+    try {
+      if (mode === "signup") {
+        const { data, error } = await supabase.auth.signUp({
+          email: email.trim(),
+          password,
+          options: {
+            emailRedirectTo: process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL ?? `${window.location.origin}/auth/callback`,
+            data: { display_name: name.trim(), account_type: accountType },
+          },
+        })
+        if (error) throw error
+        if (!data.session) {
+          setMessage("أُنشئ الحساب. افتح رسالة التأكيد في بريدك الإلكتروني، ثم عد لتسجيل الدخول.")
+          setMode("login")
+        } else {
+          router.replace("/")
+          router.refresh()
+        }
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
+        if (error) throw error
+        const next = searchParams.get("next")
+        router.replace(next?.startsWith("/") && !next.startsWith("//") ? next : "/")
+        router.refresh()
+      }
+    } catch (error) {
+      setMessage(authMessage(error instanceof Error ? error.message : "unexpected"))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div>
+      <div className="mb-7"><h2 className="text-2xl font-extrabold">{mode === "signup" ? "أنشئ حساب وسيط" : "مرحباً بعودتك"}</h2><p className="mt-2 text-sm leading-6 text-muted">{mode === "signup" ? "اختر نوع حسابك للبدء في تداول السكر." : "سجّل الدخول لمتابعة طلباتك التجارية."}</p></div>
+      <div className="mb-6 flex rounded-xl bg-background p-1" role="tablist" aria-label="نوع العملية">
+        <button type="button" role="tab" aria-selected={mode === "signup"} onClick={() => { setMode("signup"); setMessage("") }} className={`flex-1 rounded-lg px-3 py-2.5 text-sm font-bold transition ${mode === "signup" ? "bg-surface text-foreground shadow-sm" : "text-muted"}`}>إنشاء حساب</button>
+        <button type="button" role="tab" aria-selected={mode === "login"} onClick={() => { setMode("login"); setMessage("") }} className={`flex-1 rounded-lg px-3 py-2.5 text-sm font-bold transition ${mode === "login" ? "bg-surface text-foreground shadow-sm" : "text-muted"}`}>تسجيل الدخول</button>
+      </div>
+      <form onSubmit={submit} className="flex flex-col gap-4">
+        {mode === "signup" && <>
+          <label className="flex flex-col gap-2 text-sm font-semibold">الاسم الكامل<input required minLength={2} maxLength={100} autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} className="rounded-xl border border-slate-200 bg-surface px-4 py-3 outline-none focus:border-accent" placeholder="الاسم كما يظهر في حسابك" /></label>
+          <fieldset className="flex flex-col gap-2"><legend className="mb-2 text-sm font-semibold">نوع الحساب</legend><div className="grid grid-cols-2 gap-3">
+            {(["buyer", "seller"] as const).map((type) => <label key={type} className={`cursor-pointer rounded-xl border p-3 transition ${accountType === type ? "border-accent bg-accent/5" : "border-slate-200"}`}><input type="radio" name="accountType" value={type} checked={accountType === type} onChange={() => setAccountType(type)} className="sr-only" /><span className="block text-sm font-bold">{type === "buyer" ? "حساب مشتري" : "حساب بائع"}</span><span className="mt-1 block text-xs leading-5 text-muted">{type === "buyer" ? "لإرسال طلبات شراء السكر" : "لعرض الكميات المتاحة للبيع"}</span></label>)}
+          </div></fieldset>
+        </>}
+        <label className="flex flex-col gap-2 text-sm font-semibold">البريد الإلكتروني<input required type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} className="rounded-xl border border-slate-200 bg-surface px-4 py-3 outline-none focus:border-accent" placeholder="name@company.com" /></label>
+        <label className="flex flex-col gap-2 text-sm font-semibold">كلمة المرور<input required type="password" minLength={8} autoComplete={mode === "signup" ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} className="rounded-xl border border-slate-200 bg-surface px-4 py-3 outline-none focus:border-accent" placeholder="8 أحرف على الأقل" /></label>
+        {message && <p role="status" aria-live="polite" className="rounded-xl bg-background px-4 py-3 text-sm leading-6 text-foreground">{message}</p>}
+        <button type="submit" disabled={busy} className="mt-2 rounded-xl bg-primary px-5 py-3.5 text-sm font-bold text-white transition hover:opacity-90 disabled:cursor-wait disabled:opacity-60">{busy ? "جارٍ المعالجة..." : mode === "signup" ? "إنشاء الحساب" : "تسجيل الدخول"}</button>
+      </form>
+    </div>
+  )
+}
