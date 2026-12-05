@@ -1,4 +1,3 @@
-import Image from "next/image"
 import Link from "next/link"
 import { AuthForm } from "@/components/waseet/auth-form"
 import { BrandMark } from "@/components/waseet/brand-mark"
@@ -27,15 +26,6 @@ export default function AuthPage() {
                 مساحة تجمع المشترين والبائعين، وتتيح متابعة طلبات التوريد والتصدير مع فريق وسيط.
               </p>
             </div>
-            <Image
-              src="/brand/waseet-brand-poster.png"
-              alt=""
-              aria-hidden="true"
-              width={1248}
-              height={1252}
-              sizes="(max-width: 640px) 80px, (max-width: 1024px) 96px, 176px"
-              className="h-auto w-full border border-surface/20 object-contain"
-            />
           </div>
           <div className="mt-5 flex items-center gap-3 border-t border-surface/20 pt-3">
             <span aria-hidden="true" className="h-px w-9 bg-accent" />
