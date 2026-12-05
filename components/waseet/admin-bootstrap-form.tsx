@@ -1,6 +1,6 @@
 "use client"
 
-import { FormEvent, useState } from "react"
+import { type FormEvent, useState } from "react"
 import { useRouter } from "next/navigation"
 
 export function AdminBootstrapForm() {
@@ -27,5 +27,5 @@ export function AdminBootstrapForm() {
     }
   }
 
-  return <form onSubmit={submit} className="mt-7 flex flex-col gap-4"><label className="flex flex-col gap-2 text-sm font-semibold">رمز التأسيس<input required autoComplete="one-time-code" type="password" value={code} onChange={(event) => setCode(event.target.value)} className="rounded-xl border border-slate-200 bg-surface px-4 py-3" placeholder="أدخل الرمز السري" /></label>{message && <p role="status" aria-live="polite" className="rounded-xl bg-background px-4 py-3 text-sm leading-6">{message}</p>}<button type="submit" disabled={busy} className="rounded-xl bg-primary px-5 py-3.5 font-bold text-white disabled:opacity-60">{busy ? "جارٍ التحقق..." : "تفعيل المسؤول الأول"}</button></form>
+  return <form onSubmit={submit} className="mt-7 flex flex-col gap-4"><label className="flex flex-col gap-2 text-sm font-semibold">رمز التأسيس<input required minLength={32} autoComplete="one-time-code" type="password" value={code} onChange={(event) => setCode(event.target.value)} className="rounded-xl border border-slate-200 bg-surface px-4 py-3" placeholder="أدخل الرمز السري" /></label>{message && <p role="status" aria-live="polite" className="rounded-xl bg-background px-4 py-3 text-sm leading-6">{message}</p>}<button type="submit" disabled={busy} className="rounded-xl bg-primary px-5 py-3.5 font-bold text-white disabled:opacity-60">{busy ? "جارٍ التحقق..." : "تفعيل المسؤول الأول"}</button></form>
 }

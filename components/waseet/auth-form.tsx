@@ -1,7 +1,7 @@
 "use client"
 
-import { FormEvent, useState } from "react"
-import { useRouter, useSearchParams } from "next/navigation"
+import { type FormEvent, useState } from "react"
+import { useRouter } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
 
 type Mode = "login" | "signup"
@@ -25,7 +25,6 @@ export function AuthForm() {
   const [message, setMessage] = useState("")
   const [busy, setBusy] = useState(false)
   const router = useRouter()
-  const searchParams = useSearchParams()
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -53,7 +52,7 @@ export function AuthForm() {
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
         if (error) throw error
-        const next = searchParams.get("next")
+        const next = new URLSearchParams(window.location.search).get("next")
         router.replace(next?.startsWith("/") && !next.startsWith("//") ? next : "/")
         router.refresh()
       }
@@ -75,13 +74,13 @@ export function AuthForm() {
         {mode === "signup" && <>
           <label className="flex flex-col gap-2 text-sm font-semibold">الاسم الكامل<input required minLength={2} maxLength={100} autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} className="rounded-xl border border-slate-200 bg-surface px-4 py-3 outline-none focus:border-accent" placeholder="الاسم كما يظهر في حسابك" /></label>
           <fieldset className="flex flex-col gap-2"><legend className="mb-2 text-sm font-semibold">نوع الحساب</legend><div className="grid grid-cols-2 gap-3">
-            {(["buyer", "seller"] as const).map((type) => <label key={type} className={`cursor-pointer rounded-xl border p-3 transition ${accountType === type ? "border-accent bg-accent/5" : "border-slate-200"}`}><input type="radio" name="accountType" value={type} checked={accountType === type} onChange={() => setAccountType(type)} className="sr-only" /><span className="block text-sm font-bold">{type === "buyer" ? "حساب مشتري" : "حساب بائع"}</span><span className="mt-1 block text-xs leading-5 text-muted">{type === "buyer" ? "لإرسال طلبات شراء السكر" : "لعرض الكميات المتاحة للبيع"}</span></label>)}
+            {(["buyer", "seller"] as const).map((type) => <label key={type} className={`cursor-pointer rounded-xl border p-3 transition focus-within:ring-2 focus-within:ring-accent ${accountType === type ? "border-accent bg-accent/5" : "border-slate-200"}`}><input type="radio" name="accountType" value={type} checked={accountType === type} onChange={() => setAccountType(type)} className="sr-only" /><span className="block text-sm font-bold">{type === "buyer" ? "حساب مشتري" : "حساب بائع"}</span><span className="mt-1 block text-xs leading-5 text-muted">{type === "buyer" ? "لإرسال طلبات شراء السكر" : "لعرض الكميات المتاحة للبيع"}</span></label>)}
           </div></fieldset>
         </>}
         <label className="flex flex-col gap-2 text-sm font-semibold">البريد الإلكتروني<input required type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} className="rounded-xl border border-slate-200 bg-surface px-4 py-3 outline-none focus:border-accent" placeholder="name@company.com" /></label>
         <label className="flex flex-col gap-2 text-sm font-semibold">كلمة المرور<input required type="password" minLength={8} autoComplete={mode === "signup" ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} className="rounded-xl border border-slate-200 bg-surface px-4 py-3 outline-none focus:border-accent" placeholder="8 أحرف على الأقل" /></label>
         {message && <p role="status" aria-live="polite" className="rounded-xl bg-background px-4 py-3 text-sm leading-6 text-foreground">{message}</p>}
-        <button type="submit" disabled={busy} className="mt-2 rounded-xl bg-primary px-5 py-3.5 text-sm font-bold text-white transition hover:opacity-90 disabled:cursor-wait disabled:opacity-60">{busy ? "جارٍ المعالجة..." : mode === "signup" ? "إنشاء الحساب" : "تسجيل الدخول"}</button>
+        <button type="submit" disabled={busy} className="mt-2 rounded-xl bg-primary px-5 py-3.5 text-sm font-bold text-surface transition hover:opacity-90 disabled:cursor-wait disabled:opacity-60">{busy ? "جارٍ المعالجة..." : mode === "signup" ? "إنشاء الحساب" : "تسجيل الدخول"}</button>
       </form>
     </div>
   )
