@@ -6,6 +6,11 @@ import { createClient } from "@/lib/supabase/client"
 
 type Mode = "login" | "signup"
 
+function safeNextPath() {
+  const next = new URLSearchParams(window.location.search).get("next")
+  return next?.startsWith("/") && !next.startsWith("//") && !next.includes("\\") ? next : "/workspace"
+}
+
 function authMessage(message: string) {
   const normalized = message.toLowerCase()
   if (normalized.includes("confirm") || normalized.includes("not confirmed")) return "تحقق من بريدك الإلكتروني عبر رابط التأكيد، ثم سجّل الدخول."
@@ -37,7 +42,11 @@ export function AuthForm() {
           email: email.trim(),
           password,
           options: {
-            emailRedirectTo: process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL ?? `${window.location.origin}/auth/callback`,
+            emailRedirectTo: (() => {
+              const callbackUrl = new URL(process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL ?? "/auth/callback", window.location.origin)
+              callbackUrl.searchParams.set("next", safeNextPath())
+              return callbackUrl.toString()
+            })(),
             data: { display_name: name.trim(), account_type: accountType },
           },
         })
@@ -46,14 +55,13 @@ export function AuthForm() {
           setMessage("أُنشئ الحساب. افتح رسالة التأكيد في بريدك الإلكتروني، ثم عد لتسجيل الدخول.")
           setMode("login")
         } else {
-          router.replace("/")
+          router.replace(safeNextPath())
           router.refresh()
         }
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
         if (error) throw error
-        const next = new URLSearchParams(window.location.search).get("next")
-        router.replace(next?.startsWith("/") && !next.startsWith("//") ? next : "/")
+        router.replace(safeNextPath())
         router.refresh()
       }
     } catch (error) {
@@ -65,7 +73,7 @@ export function AuthForm() {
 
   return (
     <div id="auth-form">
-      <div className="mb-7"><h2 className="font-serif text-2xl font-extrabold">{mode === "signup" ? "أنشئ حساب وسيط" : "مرحباً بعودتك"}</h2><p className="mt-2 text-sm leading-6 text-muted">{mode === "signup" ? "اختر نوع حسابك للبدء في تداول السكر." : "سجّل الدخول لمتابعة طلباتك التجارية."}</p></div>
+      <div className="mb-7"><h2 className="font-serif text-2xl font-extrabold">{mode === "signup" ? "أنشئ حساب وسيط" : "مرحباً بعودتك"}</h2><p className="mt-2 text-sm leading-6 text-muted">{mode === "signup" ? "أنشئ حسابك للوصول إلى الخدمات ومتابعة تداول السكر." : "سجّل الدخول لطلبات الخدمة ومساحة التداول."}</p></div>
       <div className="mb-6 flex rounded-xl bg-background p-1" role="tablist" aria-label="نوع العملية">
         <button type="button" role="tab" aria-selected={mode === "signup"} onClick={() => { setMode("signup"); setMessage("") }} className={`flex-1 rounded-lg px-3 py-2.5 text-sm font-bold transition-colors ${mode === "signup" ? "bg-surface text-foreground shadow-sm" : "text-muted"}`}>إنشاء حساب</button>
         <button type="button" role="tab" aria-selected={mode === "login"} onClick={() => { setMode("login"); setMessage("") }} className={`flex-1 rounded-lg px-3 py-2.5 text-sm font-bold transition-colors ${mode === "login" ? "bg-surface text-foreground shadow-sm" : "text-muted"}`}>تسجيل الدخول</button>

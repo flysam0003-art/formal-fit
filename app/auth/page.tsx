@@ -20,10 +20,10 @@ export default function AuthPage() {
             <div>
               <p className="text-sm font-bold text-accent">وساطة موثوقة، عبر الحدود</p>
               <h1 className="mt-3 max-w-xl text-balance font-serif text-2xl font-extrabold leading-tight sm:text-3xl lg:text-4xl">
-                تجارة السكر، بوضوح من أول طلب.
+                خدمات أعمالك، وتداولك التجاري.
               </h1>
               <p className="mt-3 max-w-lg text-pretty text-sm leading-6 text-surface/80">
-                مساحة تجمع المشترين والبائعين، وتتيح متابعة طلبات التوريد والتصدير مع فريق وسيط.
+                منصة واحدة لاكتشاف خدمات الأعمال ومتابعة طلبات تجارة السكر مع فريق وسيط.
               </p>
             </div>
           </div>
