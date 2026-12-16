@@ -31,13 +31,13 @@ export function AuthForm({ language }: { language: AuthLanguage }) {
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
-  const [message, setMessage] = useState("")
+  const [message, setMessage] = useState<{ ar: string; en: string } | null>(null)
   const [busy, setBusy] = useState(false)
   const router = useRouter()
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setMessage("")
+    setMessage(null)
     setBusy(true)
     const supabase = createClient()
     try {
@@ -56,7 +56,7 @@ export function AuthForm({ language }: { language: AuthLanguage }) {
         })
         if (error) throw error
         if (!data.session) {
-          setMessage(tr("أُنشئ الحساب. افتح رسالة التأكيد في بريدك الإلكتروني، ثم عد لتسجيل الدخول.", "Account created. Open the confirmation email, then return to sign in."))
+          setMessage({ ar: "أُنشئ الحساب. افتح رسالة التأكيد في بريدك الإلكتروني، ثم عد لتسجيل الدخول.", en: "Account created. Open the confirmation email, then return to sign in." })
           setMode("login")
         } else {
           router.replace(safeNextPath())
@@ -69,7 +69,8 @@ export function AuthForm({ language }: { language: AuthLanguage }) {
         router.refresh()
       }
     } catch (error) {
-      setMessage(authMessage(error instanceof Error ? error.message : "unexpected", language))
+      const errorText = error instanceof Error ? error.message : "unexpected"
+      setMessage({ ar: authMessage(errorText, "ar"), en: authMessage(errorText, "en") })
     } finally {
       setBusy(false)
     }
@@ -79,8 +80,8 @@ export function AuthForm({ language }: { language: AuthLanguage }) {
     <div id="auth-form">
       <div className="mb-7"><h2 className="font-serif text-2xl font-extrabold">{mode === "signup" ? tr("أنشئ حساب وسيط", "Create a WASEET account") : tr("مرحباً بعودتك", "Welcome back")}</h2><p className="mt-2 text-sm leading-6 text-muted">{mode === "signup" ? tr("أنشئ حسابك للوصول إلى الخدمات ومتابعة تداول السكر.", "Create an account to access services and track sugar trades.") : tr("سجّل الدخول لطلبات الخدمة ومساحة التداول.", "Sign in to view service requests and your trade workspace.")}</p></div>
       <div className="mb-6 flex rounded-xl bg-background p-1" role="tablist" aria-label={tr("نوع العملية", "Account action")}>
-        <button type="button" role="tab" aria-selected={mode === "signup"} onClick={() => { setMode("signup"); setMessage("") }} className={`flex-1 rounded-lg px-3 py-2.5 text-sm font-bold transition-colors ${mode === "signup" ? "bg-surface text-foreground shadow-sm" : "text-muted"}`}>{tr("إنشاء حساب", "Create account")}</button>
-        <button type="button" role="tab" aria-selected={mode === "login"} onClick={() => { setMode("login"); setMessage("") }} className={`flex-1 rounded-lg px-3 py-2.5 text-sm font-bold transition-colors ${mode === "login" ? "bg-surface text-foreground shadow-sm" : "text-muted"}`}>{tr("تسجيل الدخول", "Sign in")}</button>
+        <button type="button" role="tab" aria-selected={mode === "signup"} onClick={() => { setMode("signup"); setMessage(null) }} className={`flex-1 rounded-lg px-3 py-2.5 text-sm font-bold transition-colors ${mode === "signup" ? "bg-surface text-foreground shadow-sm" : "text-muted"}`}>{tr("إنشاء حساب", "Create account")}</button>
+        <button type="button" role="tab" aria-selected={mode === "login"} onClick={() => { setMode("login"); setMessage(null) }} className={`flex-1 rounded-lg px-3 py-2.5 text-sm font-bold transition-colors ${mode === "login" ? "bg-surface text-foreground shadow-sm" : "text-muted"}`}>{tr("تسجيل الدخول", "Sign in")}</button>
       </div>
       <form onSubmit={submit} className="flex flex-col gap-4">
         {mode === "signup" && <>
@@ -91,7 +92,7 @@ export function AuthForm({ language }: { language: AuthLanguage }) {
         </>}
         <label className="flex flex-col gap-2 text-sm font-semibold">{tr("البريد الإلكتروني", "Email address")}<input name="email" required type="email" autoComplete="email" spellCheck={false} value={email} onChange={(event) => setEmail(event.target.value)} className="rounded-xl border border-border bg-surface px-4 py-3 focus-visible:ring-2 focus-visible:ring-accent focus-visible:border-accent" placeholder="name@company.com" /></label>
         <label className="flex flex-col gap-2 text-sm font-semibold">{tr("كلمة المرور", "Password")}<input name="password" required type="password" minLength={8} autoComplete={mode === "signup" ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} className="rounded-xl border border-border bg-surface px-4 py-3 focus-visible:ring-2 focus-visible:ring-accent focus-visible:border-accent" placeholder={tr("8 أحرف على الأقل", "At least 8 characters")} /></label>
-        {message && <p role="status" aria-live="polite" className="rounded-xl bg-background px-4 py-3 text-sm leading-6 text-foreground">{message}</p>}
+        {message && <p role="status" aria-live="polite" className="rounded-xl bg-background px-4 py-3 text-sm leading-6 text-foreground">{message[language]}</p>}
         <button type="submit" disabled={busy} className="mt-2 rounded-xl bg-primary px-5 py-3.5 text-sm font-bold text-surface transition-colors hover:opacity-90 disabled:cursor-wait disabled:opacity-60">{busy ? tr("جارٍ المعالجة...", "Working...") : mode === "signup" ? tr("إنشاء الحساب", "Create account") : tr("تسجيل الدخول", "Sign in")}</button>
       </form>
     </div>
