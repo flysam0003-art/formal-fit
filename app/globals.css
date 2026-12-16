@@ -5,7 +5,9 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
   --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
   --color-muted: var(--muted);
   --color-surface: var(--surface);
   --color-border: var(--border);
@@ -15,13 +17,15 @@
 
 :root {
   color-scheme: light;
-  --background: #fafaf5;
-  --foreground: #1f2a24;
-  --primary: #0f4d2a;
-  --accent: #f9c80e;
+  --background: #f2f5f7;
+  --foreground: #182632;
+  --primary: #15344a;
+  --primary-foreground: #ffffff;
+  --accent: #c29a5b;
+  --accent-foreground: #182632;
   --muted: color-mix(in srgb, var(--foreground) 62%, var(--background));
   --surface: #ffffff;
-  --border: color-mix(in srgb, var(--foreground) 16%, transparent);
+  --border: color-mix(in srgb, var(--foreground) 14%, transparent);
 }
 
 * {
