@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
 @import 'tailwindcss';
 
 @theme inline {
@@ -11,18 +10,19 @@
   --color-muted: var(--muted);
   --color-surface: var(--surface);
   --color-border: var(--border);
-  --font-sans: 'IBM Plex Sans Arabic', 'Cairo', sans-serif;
-  --font-serif: 'Cairo', 'IBM Plex Sans Arabic', sans-serif;
+  --font-sans: var(--font-arabic), var(--font-latin), sans-serif;
+  --font-serif: var(--font-latin), sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, monospace;
 }
 
 :root {
   color-scheme: light;
-  --background: #f2f5f7;
-  --foreground: #182632;
-  --primary: #15344a;
+  --background: #fafaf5;
+  --foreground: #1f2a24;
+  --primary: #0f4d2a;
   --primary-foreground: #ffffff;
-  --accent: #c29a5b;
-  --accent-foreground: #182632;
+  --accent: #f9c80e;
+  --accent-foreground: #1f2a24;
   --muted: color-mix(in srgb, var(--foreground) 62%, var(--background));
   --surface: #ffffff;
   --border: color-mix(in srgb, var(--foreground) 14%, transparent);
