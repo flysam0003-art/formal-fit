@@ -15,13 +15,13 @@
 
 :root {
   color-scheme: light;
-  --background: #f6f8f5;
-  --foreground: #173b2e;
-  --primary: #174a37;
-  --accent: #d7aa25;
-  --muted: #617469;
+  --background: #fafaf5;
+  --foreground: #1f2a24;
+  --primary: #0f4d2a;
+  --accent: #f9c80e;
+  --muted: color-mix(in srgb, var(--foreground) 62%, var(--background));
   --surface: #ffffff;
-  --border: color-mix(in srgb, var(--muted) 19%, transparent);
+  --border: color-mix(in srgb, var(--foreground) 16%, transparent);
 }
 
 * {

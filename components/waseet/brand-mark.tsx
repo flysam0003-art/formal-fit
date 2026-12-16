@@ -1,6 +1,6 @@
 import Image from "next/image"
 
-const WASEET_LOGO_SOURCE = "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/logo-XC932dWj1XyrZbsyYFM3AImgtQOWYT.png"
+const WASEET_LOGO_SOURCE = "/brand/waseet-wordmark.png"
 
 type BrandMarkProps = {
   className?: string
