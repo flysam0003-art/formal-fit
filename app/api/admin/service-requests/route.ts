@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server"
+import { hasSameOrigin } from "@/lib/security"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { createClient } from "@/lib/supabase/server"
 
@@ -6,7 +7,7 @@ const allowedStatuses = new Set(["pending", "reviewing", "accepted", "rejected",
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
 export async function PATCH(request: NextRequest) {
-  if (request.headers.get("origin") !== request.nextUrl.origin) return NextResponse.json({ message: "الطلب غير صالح." }, { status: 403 })
+  if (!hasSameOrigin(request)) return NextResponse.json({ message: "الطلب غير صالح." }, { status: 403 })
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ message: "سجّل الدخول أولاً." }, { status: 401 })

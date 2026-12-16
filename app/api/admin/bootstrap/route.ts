@@ -1,10 +1,11 @@
 import { timingSafeEqual } from "node:crypto"
 import { NextResponse, type NextRequest } from "next/server"
+import { hasSameOrigin } from "@/lib/security"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { createClient } from "@/lib/supabase/server"
 
 export async function POST(request: NextRequest) {
-  if (request.headers.get("origin") !== request.nextUrl.origin) return NextResponse.json({ message: "الطلب غير صالح." }, { status: 403 })
+  if (!hasSameOrigin(request)) return NextResponse.json({ message: "الطلب غير صالح." }, { status: 403 })
   const expectedCode = process.env.PLATFORM_ADMIN_BOOTSTRAP_CODE
   if (!expectedCode || expectedCode.length < 32) return NextResponse.json({ message: "لم يكتمل إعداد رمز التأسيس الآمن في المشروع." }, { status: 503 })
 
