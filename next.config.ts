@@ -1,6 +1,7 @@
 import type { NextConfig } from "next"
 
 const nextConfig: NextConfig = {
+  outputFileTracingIncludes: { "/**": ["./.v0-cms/**/*.md"] },
   images: {
     remotePatterns: [{
       protocol: "https",
