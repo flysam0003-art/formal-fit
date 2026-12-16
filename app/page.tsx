@@ -21,6 +21,7 @@ export default async function MarketplaceHome() {
       <Link href="/" aria-label="وسيط، الصفحة الرئيسية" className="flex items-center"><BrandMark className="w-36 bg-surface" /></Link>
       <nav aria-label="التنقل الرئيسي" className="flex items-center gap-2 sm:gap-4">
         <a href="#services" className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-muted hover:text-foreground sm:inline-flex">استكشف الخدمات</a>
+        <Link href="/market" className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-muted hover:text-foreground sm:inline-flex">سوق السكر</Link>
         <Link href="/workspace" className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-muted hover:text-foreground sm:inline-flex">مساحة الأعمال</Link>
         <Link href="/auth?next=/workspace" className="rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-surface hover:opacity-90">تسجيل الدخول</Link>
       </nav>
@@ -33,6 +34,7 @@ export default async function MarketplaceHome() {
         <p className="mt-5 max-w-xl text-pretty text-base leading-7 text-muted">اكتشف خدمات مهنية تناسب احتياج عملك، أو ادخل إلى مساحة وسيط لمتابعة طلبات شراء وبيع السكر مع فريق المنصة.</p>
         <div className="mt-7 flex flex-wrap gap-3">
           <a href="#services" className="rounded-xl bg-primary px-5 py-3 text-sm font-bold text-surface hover:opacity-90">استكشف سوق الخدمات</a>
+          <Link href="/market" className="rounded-xl border border-border bg-surface px-5 py-3 text-sm font-bold hover:bg-background">استكشف سوق السكر</Link>
           <Link href="/workspace" className="rounded-xl border border-border bg-surface px-5 py-3 text-sm font-bold hover:bg-background">ادخل إلى مساحة الأعمال</Link>
         </div>
       </div>
