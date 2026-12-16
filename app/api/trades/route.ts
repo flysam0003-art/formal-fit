@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server"
+import { hasSameOrigin } from "@/lib/security"
 import { z } from "zod"
 import { createClient } from "@/lib/supabase/server"
 
@@ -12,7 +13,7 @@ const tradeRequestSchema = z.object({
 }).strict()
 
 export async function POST(request: NextRequest) {
-  if (request.headers.get("origin") !== request.nextUrl.origin) {
+  if (!hasSameOrigin(request)) {
     return NextResponse.json({ message: "الطلب غير صالح." }, { status: 403 })
   }
 

@@ -7,13 +7,13 @@ export const metadata: Metadata = {
   keywords: ["وسيط", "سوق السكر", "تجارة السكر", "ICUMSA 45", "طلبات شراء وبيع", "وساطة تجارية"],
   openGraph: {
     title: "وسيط | سوق تجارة السكر بين الشركات",
-    description: "أنشئ طلب شراء أو بيع وتابع خطوات الصفقة عبر مساحة وسيط." ,
+    description: "أنشئ طلب شراء أو بيع وتابع خطوات الصفقة عبر مساحة وسيط.",
     locale: "ar_SA",
     type: "website",
   },
 }
 
-export const viewport: Viewport = { themeColor: "#174a37", width: "device-width", initialScale: 1 }
+export const viewport: Viewport = { themeColor: "#15344a", width: "device-width", initialScale: 1 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
